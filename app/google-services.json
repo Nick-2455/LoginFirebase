@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "274039292228",
+    "project_id": "nickapp-38551",
+    "storage_bucket": "nickapp-38551.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:274039292228:android:b4299089b31109c78c1711",
+        "android_client_info": {
+          "package_name": "pacheco.nicolas.login"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQGvknu3tXKryrg3ZDXy2O6MzJd2qcJ30"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
