@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var auth: FirebaseAuth
     override fun onCreate(savedInstanceState: Bundle?) {
         auth = Firebase.auth
+        auth.firebaseAuthSettings.setAppVerificationDisabledForTesting(true)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {

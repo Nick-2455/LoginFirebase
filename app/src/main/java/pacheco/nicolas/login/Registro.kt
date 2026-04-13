@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
+import com.google.firebase.database.FirebaseDatabase
 import pacheco.nicolas.login.ui.theme.LoginTheme
 import java.text.SimpleDateFormat
 import java.util.*
@@ -29,6 +30,7 @@ class Registro : ComponentActivity() {
     private lateinit var auth: FirebaseAuth
     override fun onCreate(savedInstanceState: Bundle?) {
         auth = Firebase.auth
+        auth.firebaseAuthSettings.setAppVerificationDisabledForTesting(true)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -106,18 +108,15 @@ fun PantallaRegistro(auth: FirebaseAuth, modifier: Modifier = Modifier) {
 
         Button(
             onClick = {
-                // Validación 1: campos vacíos
                 if (nombre.isEmpty() || correo.isEmpty() || contra.isEmpty()
                     || verContra.isEmpty() || nacimiento.isEmpty()) {
                     Toast.makeText(context, "Todos los campos son obligatorios", Toast.LENGTH_SHORT).show()
                     return@Button
                 }
-                // Validación 2: contraseñas iguales
                 if (contra != verContra) {
                     Toast.makeText(context, "Las contraseñas no coinciden", Toast.LENGTH_SHORT).show()
                     return@Button
                 }
-                // Validación 3: edad mínima 18
                 try {
                     val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                     sdf.isLenient = false
@@ -134,13 +133,27 @@ fun PantallaRegistro(auth: FirebaseAuth, modifier: Modifier = Modifier) {
                     Toast.makeText(context, "Formato de fecha inválido, usa dd/mm/aaaa", Toast.LENGTH_SHORT).show()
                     return@Button
                 }
-                // Firebase
                 auth.createUserWithEmailAndPassword(correo, contra)
                     .addOnCompleteListener { task ->
                         if (task.isSuccessful) {
-                            Toast.makeText(context, "Cuenta creada con éxito", Toast.LENGTH_SHORT).show()
-                            val intent = Intent(context, MainActivity::class.java)
-                            context.startActivity(intent)
+                            val uid = auth.currentUser!!.uid
+                            val database = FirebaseDatabase.getInstance("https://nickapp-38551-default-rtdb.firebaseio.com")
+                            val userRef = database.getReference("users").child(uid)
+                            val userData = mapOf(
+                                "nombre_completo" to nombre,
+                                "correo" to correo,
+                                "fecha_nacimiento" to nacimiento
+                            )
+                            userRef.setValue(userData)
+                                .addOnCompleteListener { dbTask ->
+                                    if (dbTask.isSuccessful) {
+                                        Toast.makeText(context, "Cuenta creada con éxito", Toast.LENGTH_SHORT).show()
+                                        val intent = Intent(context, MainActivity::class.java)
+                                        context.startActivity(intent)
+                                    } else {
+                                        Toast.makeText(context, "Error al guardar datos: ${dbTask.exception?.message}", Toast.LENGTH_LONG).show()
+                                    }
+                                }
                         } else {
                             Toast.makeText(context, "Error: ${task.exception?.message}", Toast.LENGTH_LONG).show()
                         }
